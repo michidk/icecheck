@@ -1,15 +1,27 @@
-# icecheck — WebRTC path debugger
+<h1 align="center">icecheck</h1>
 
-`icecheck` is a developer tool for testing whether two browsers can establish a direct WebRTC connection. It gathers ICE candidates, opens a data channel, sends synthetic video, and exposes the selected candidate pair and connection statistics.
+<p align="center">
+  A WebRTC path debugger: test whether two browsers can establish a direct WebRTC connection.
+</p>
 
-<p align="center"><a href="https://icecheck.vercel.app">Open icecheck</a> · <a href="#diagnostic-workflow">Run a diagnostic</a> · <a href="#interpretation">Interpret results</a></p>
+<p align="center">
+  <a href="https://icecheck.vercel.app">Open icecheck</a> ·
+  <a href="#diagnostic-workflow">Run a diagnostic</a> ·
+  <a href="#interpretation">Interpret results</a>
+</p>
 
-<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a></p>
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-<picture>
-  <source media="(max-width: 640px)" srcset=".github/screenshots/icecheck-mobile.png">
-  <img alt="icecheck manual WebRTC diagnostic" src=".github/screenshots/icecheck-desktop.png" width="800">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset=".github/screenshots/icecheck-mobile.png">
+    <img alt="icecheck manual WebRTC diagnostic" src=".github/screenshots/icecheck-desktop.png" width="800">
+  </picture>
+</p>
+
+`icecheck` gathers ICE candidates, opens a data channel, sends synthetic video, and exposes the selected candidate pair and connection statistics.
 
 The offer and answer are exchanged by copy and paste or the browser's native share sheet. There are no rooms, WebSockets, or process-local connection registries, so the application is compatible with stateless deployments such as Vercel Functions.
 
