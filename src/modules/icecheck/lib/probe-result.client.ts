@@ -1,11 +1,4 @@
-import type {
-  CandidatePair,
-  CandidateStats,
-  CandidateSummary,
-  MediaStats,
-  Probe,
-  ProbeResult,
-} from './diagnostic-types.ts'
+import type { CandidatePair, CandidateStats, CandidateSummary, MediaStats, Probe, ProbeResult } from './diagnostic-types.ts'
 
 export async function collectProbeResult(probe: Probe, userAgent = navigator.userAgent): Promise<ProbeResult> {
   const selectedPair = await getSelectedPair(probe.pc)
@@ -57,7 +50,7 @@ async function getMediaStats(pc: RTCPeerConnection): Promise<MediaStats> {
 async function getSelectedPair(pc: RTCPeerConnection): Promise<CandidatePair | undefined> {
   try {
     const stats = await pc.getStats()
-    let pair
+    let pair: RTCIceCandidatePairStats | undefined
     for (const stat of stats.values()) {
       if (stat.type === 'transport' && stat.selectedCandidatePairId) pair = stats.get(stat.selectedCandidatePairId)
     }
@@ -70,9 +63,7 @@ async function getSelectedPair(pc: RTCPeerConnection): Promise<CandidatePair | u
     return {
       local: summarizeCandidate(stats.get(pair.localCandidateId)),
       remote: summarizeCandidate(stats.get(pair.remoteCandidateId)),
-      currentRoundTripTimeMs: Number.isFinite(pair.currentRoundTripTime)
-        ? Math.round(pair.currentRoundTripTime * 1000)
-        : undefined,
+      currentRoundTripTimeMs: Number.isFinite(pair.currentRoundTripTime) ? Math.round((pair.currentRoundTripTime ?? 0) * 1000) : undefined,
       availableOutgoingBitrate: pair.availableOutgoingBitrate,
     }
   } catch (error: unknown) {

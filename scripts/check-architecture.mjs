@@ -1,4 +1,4 @@
-import { readFile, readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const root = new URL('..', import.meta.url)
@@ -43,7 +43,7 @@ async function walk(directory) {
   const files = []
   for (const entry of entries) {
     const url = new URL(entry.name + (entry.isDirectory() ? '/' : ''), directory)
-    if (entry.isDirectory()) files.push(...await walk(url))
+    if (entry.isDirectory()) files.push(...(await walk(url)))
     else files.push(url)
   }
   return files

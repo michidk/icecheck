@@ -1,8 +1,8 @@
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import { nitro } from 'nitro/vite'
 import viteReact from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { nitro } from 'nitro/vite'
 import type { Plugin } from 'vite'
+import { defineConfig } from 'vite'
 import { createDiagnosticRuntime, SECURITY_HEADERS } from './server/diagnostic-runtime.ts'
 
 const allowedHosts = splitList(process.env.ALLOWED_HOSTS)
@@ -45,5 +45,8 @@ export default defineConfig({
 })
 
 function splitList(value = '') {
-  return value.split(',').map((item) => item.trim()).filter(Boolean)
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
 }

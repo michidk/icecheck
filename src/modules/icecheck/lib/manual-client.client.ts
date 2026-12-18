@@ -1,10 +1,3 @@
-import {
-  MANUAL_PROTOCOL_VERSION,
-  decodeSignalEnvelope,
-  encodeSignalEnvelope,
-  type ManualDescriptionKind,
-  type ManualSignalEnvelope,
-} from './manual-codec.ts'
 import { countCandidatesInSdp } from './diagnostic-report.ts'
 import type {
   CandidateCounts,
@@ -15,6 +8,13 @@ import type {
   ProbeResult,
   Strategy,
 } from './diagnostic-types.ts'
+import {
+  decodeSignalEnvelope,
+  encodeSignalEnvelope,
+  MANUAL_PROTOCOL_VERSION,
+  type ManualDescriptionKind,
+  type ManualSignalEnvelope,
+} from './manual-codec.ts'
 import { collectProbeResult } from './probe-result.client.ts'
 import { createProbeSession, type ProbeSession } from './probe-session.client.ts'
 
@@ -246,11 +246,20 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
   function setLocalPayload(envelope: ManualSignalEnvelope) {
     const encoded = encodeSignalEnvelope(envelope)
     $('#manual-local-payload').value = encoded
-    $('#manual-local-meta').textContent = `${envelope.kind} · ${encoded.length} chars · ICE ${envelope.iceComplete ? 'complete' : 'timed out'}`
+    $('#manual-local-meta').textContent =
+      `${envelope.kind} · ${encoded.length} chars · ICE ${envelope.iceComplete ? 'complete' : 'timed out'}`
     if (envelope.kind === 'offer') {
-      setWorkflow('Offer ready', 'Send this offer to the other browser', 'Copy or share it, then paste the answer you receive into the inbound field.')
+      setWorkflow(
+        'Offer ready',
+        'Send this offer to the other browser',
+        'Copy or share it, then paste the answer you receive into the inbound field.',
+      )
     } else {
-      setWorkflow('Answer ready', 'Send this answer back', 'Copy or share it with the offerer. This browser will connect after the offerer applies it.')
+      setWorkflow(
+        'Answer ready',
+        'Send this answer back',
+        'Copy or share it with the offerer. This browser will connect after the offerer applies it.',
+      )
     }
     syncControls()
   }
@@ -259,7 +268,9 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
     clearInterval(monitor)
     updateStatus(session)
     void refreshReport(session)
-    monitor = setInterval(() => { void refreshReport(session) }, 1_000)
+    monitor = setInterval(() => {
+      void refreshReport(session)
+    }, 1_000)
   }
 
   async function refreshReport(session: ProbeSession) {
@@ -293,16 +304,31 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
     $('#manual-gathering').textContent = session.pc.iceGatheringState
     renderStunDiscovery(session)
     $('#manual-data').textContent = session.channel?.readyState || 'not created'
-    $('#manual-video').textContent = session.videoReceived ? 'bytes received' : session.videoNegotiated ? 'negotiated' : session.mediaSupported ? 'sending synthetic track' : 'not negotiated'
+    $('#manual-video').textContent = session.videoReceived
+      ? 'bytes received'
+      : session.videoNegotiated
+        ? 'negotiated'
+        : session.mediaSupported
+          ? 'sending synthetic track'
+          : 'not negotiated'
     $('#manual-local-candidates').textContent = formatCandidateCounts(session.localCandidates)
     $('#manual-remote-candidates').textContent = formatCandidateCounts(session.remoteCandidates)
     if (session.pc.connectionState === 'failed' || session.pc.iceConnectionState === 'failed') {
       setVerdict('Failed', 'No direct path established', 'The exchanged candidates did not produce a working direct connection.', 'failure')
-      setWorkflow('Stopped', 'The direct connection failed', 'Review the candidate details and errors below, then start over to try another strategy.')
+      setWorkflow(
+        'Stopped',
+        'The direct connection failed',
+        'Review the candidate details and errors below, then start over to try another strategy.',
+      )
     } else if (session.pc.connectionState === 'connected') {
       setVerdict('Connected', 'Direct transport connected', 'Data-channel and video checks are still settling.', 'pending')
     } else {
-      setVerdict('Checking', 'Negotiation in progress', `Peer connection: ${session.pc.connectionState}; ICE: ${session.pc.iceConnectionState}.`, 'pending')
+      setVerdict(
+        'Checking',
+        'Negotiation in progress',
+        `Peer connection: ${session.pc.connectionState}; ICE: ${session.pc.iceConnectionState}.`,
+        'pending',
+      )
     }
   }
 
@@ -368,7 +394,11 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
     const message = errorMessage(error, 'Manual signaling failed.')
     $('#manual-report').textContent = JSON.stringify({ error: message, at: new Date().toISOString() }, null, 2)
     showPersistentError(message)
-    setWorkflow('Action needed', 'The last action could not be completed', 'Review the error, correct the payload or strategy, and try again.')
+    setWorkflow(
+      'Action needed',
+      'The last action could not be completed',
+      'Review the error, correct the payload or strategy, and try again.',
+    )
   }
 
   function showPersistentError(message: string) {
@@ -393,8 +423,12 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
   }
 
   function bindControls() {
-    listen($('#manual-create-offer'), 'click', () => { void createOffer() })
-    listen($('#manual-process-payload'), 'click', () => { void processPayload() })
+    listen($('#manual-create-offer'), 'click', () => {
+      void createOffer()
+    })
+    listen($('#manual-process-payload'), 'click', () => {
+      void processPayload()
+    })
     listen($('#manual-reset'), 'click', reset)
     listen($('#manual-strategy'), 'change', () => {
       clearFailure()
@@ -405,7 +439,9 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
     listen($('#manual-copy-payload'), 'click', () => {
       void copyText($('#manual-local-payload').value, 'Outbound payload copied.')
     })
-    listen($('#manual-share-payload'), 'click', () => { void sharePayload() })
+    listen($('#manual-share-payload'), 'click', () => {
+      void sharePayload()
+    })
     listen($('#manual-copy-report'), 'click', (event) => {
       event.preventDefault()
       event.stopPropagation()
@@ -502,14 +538,22 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
 
     const configured = configuredStunUrls()
     setStunValue('#manual-stun-result', 'Checking…', 'pending')
-    setStunValue('#manual-stun-server', configured.length ? `Trying ${configured.join(', ')}` : 'No server configured', configured.length ? 'pending' : 'failure')
+    setStunValue(
+      '#manual-stun-server',
+      configured.length ? `Trying ${configured.join(', ')}` : 'No server configured',
+      configured.length ? 'pending' : 'failure',
+    )
   }
 
   function renderSelectedStunPath(pair: CandidatePair | undefined, connectionState: RTCPeerConnectionState) {
     if (probe?.strategy.id === 'lan') return
     if (!pair?.local && !pair?.remote) {
       const finished = connectionState === 'failed' || connectionState === 'closed'
-      setStunValue('#manual-stun-path', finished ? 'No successful candidate pair' : 'Waiting for selected pair', finished ? 'failure' : 'pending')
+      setStunValue(
+        '#manual-stun-path',
+        finished ? 'No successful candidate pair' : 'Waiting for selected pair',
+        finished ? 'failure' : 'pending',
+      )
       return
     }
     const usedStunCandidate = pair.local?.type === 'srflx' || pair.remote?.type === 'srflx'
@@ -530,9 +574,7 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
       respondingServers: session.stunUrls,
       responderReportingSupported: session.stunUrls.length > 0,
       discoverySuccessful: successful,
-      selectedPathUsesStunCandidate: hasSelectedPair
-        ? Boolean(pair?.local?.type === 'srflx' || pair?.remote?.type === 'srflx')
-        : null,
+      selectedPathUsesStunCandidate: hasSelectedPair ? Boolean(pair?.local?.type === 'srflx' || pair?.remote?.type === 'srflx') : null,
     }
   }
 
@@ -543,7 +585,7 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
   }
 
   function configuredStunUrls() {
-    return configuration.stunServers.flatMap(({ urls }) => Array.isArray(urls) ? urls : [urls])
+    return configuration.stunServers.flatMap(({ urls }) => (Array.isArray(urls) ? urls : [urls]))
   }
 
   function hasStunConfiguration() {
@@ -561,9 +603,8 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
       return
     }
 
-    const videoVerified = result.side === 'offerer'
-      ? result.mediaStats.outboundVideoBytes > 0 || result.mediaStats.framesEncoded > 0
-      : result.videoReceived
+    const videoVerified =
+      result.side === 'offerer' ? result.mediaStats.outboundVideoBytes > 0 || result.mediaStats.framesEncoded > 0 : result.videoReceived
     const path = result.selectedPair ? formatDetailedPair(result.selectedPair) : 'selected path unavailable'
     const latency = Number.isFinite(result.averageDataRttMs) ? `; data RTT ${result.averageDataRttMs} ms` : ''
     const video = videoVerified
@@ -577,15 +618,14 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
       `${path}${latency}; ${video}.`,
       'success',
     )
-    setWorkflow('Complete', 'The direct connection is working', 'Review the selected path below or copy the JSON report for deeper analysis.')
+    setWorkflow(
+      'Complete',
+      'The direct connection is working',
+      'Review the selected path below or copy the JSON report for deeper analysis.',
+    )
   }
 
-  function setVerdict(
-    label: string,
-    title: string,
-    detail: string,
-    tone: 'idle' | 'pending' | 'success' | 'failure',
-  ) {
+  function setVerdict(label: string, title: string, detail: string, tone: 'idle' | 'pending' | 'success' | 'failure') {
     const verdict = $<HTMLElement>('#manual-verdict')
     verdict.dataset.tone = tone
     $('#manual-verdict-label').textContent = label
@@ -603,9 +643,17 @@ export function mountManualDiagnostic(): ManualDiagnosticController {
     if (configurationState === 'loading') {
       setWorkflow('Loading', 'Checking browser readiness', 'Waiting for the public STUN configuration before enabling the diagnostic.')
     } else if ($('#manual-strategy').value === 'lan') {
-      setWorkflow('Ready', 'Start a LAN-only check or answer an offer', 'Create an offer here, or paste an offer from the other browser below.')
+      setWorkflow(
+        'Ready',
+        'Start a LAN-only check or answer an offer',
+        'Create an offer here, or paste an offer from the other browser below.',
+      )
     } else {
-      setWorkflow('Ready', 'Start a STUN-assisted check or answer an offer', 'Create an offer here, or paste an offer from the other browser below.')
+      setWorkflow(
+        'Ready',
+        'Start a STUN-assisted check or answer an offer',
+        'Create an offer here, or paste an offer from the other browser below.',
+      )
     }
   }
 
@@ -654,7 +702,9 @@ function formatDetailedPair(pair: CandidatePair): string {
 }
 
 function formatCandidateCounts(counts: CandidateCounts): string {
-  const values = Object.entries(counts).filter(([, count]) => count > 0).map(([type, count]) => `${type}:${count}`)
+  const values = Object.entries(counts)
+    .filter(([, count]) => count > 0)
+    .map(([type, count]) => `${type}:${count}`)
   return values.join(' ') || 'none'
 }
 

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 test('the home page is a ready manual diagnostic', async ({ page }) => {
   await page.goto('/')
@@ -27,11 +27,13 @@ test('reloading the diagnostic starts a clean workflow', async ({ page }) => {
 })
 
 test('configuration failure disables STUN without blocking LAN-only diagnostics', async ({ page }) => {
-  await page.route('**/config', (route) => route.fulfill({
-    status: 503,
-    contentType: 'application/json',
-    body: JSON.stringify({ error: 'unavailable' }),
-  }))
+  await page.route('**/config', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'unavailable' }),
+    }),
+  )
 
   await page.goto('/')
 
@@ -71,9 +73,9 @@ test('native sharing sends the generated payload without a signaling service', a
 
   await expect(page.locator('#manual-share-payload')).toBeVisible()
   await page.locator('#manual-share-payload').click()
-  await expect.poll(() => page.evaluate(() => (
-    window as typeof window & { __sharedPayload?: string }
-  ).__sharedPayload)).toBe(await page.locator('#manual-local-payload').inputValue())
+  await expect
+    .poll(() => page.evaluate(() => (window as typeof window & { __sharedPayload?: string }).__sharedPayload))
+    .toBe(await page.locator('#manual-local-payload').inputValue())
 })
 
 test('two pages complete and reset a direct manual WebRTC diagnostic', async ({ browser }) => {
@@ -106,21 +108,22 @@ test('two pages complete and reset a direct manual WebRTC diagnostic', async ({ 
     expect(offerer.locator('#manual-verdict')).toHaveAttribute('data-tone', 'success', { timeout: 20_000 }),
     expect(answerer.locator('#manual-verdict')).toHaveAttribute('data-tone', 'success', { timeout: 20_000 }),
   ])
-  await expect.poll(() => reportResult(offerer), { timeout: 15_000 }).toMatchObject({
-    connectionState: 'connected',
-    dataChannelOpen: true,
-    pongs: 3,
-  })
-  await expect.poll(() => reportResult(answerer), { timeout: 15_000 }).toMatchObject({
-    connectionState: 'connected',
-    dataChannelOpen: true,
-    videoReceived: true,
-  })
+  await expect
+    .poll(() => reportResult(offerer), { timeout: 15_000 })
+    .toMatchObject({
+      connectionState: 'connected',
+      dataChannelOpen: true,
+      pongs: 3,
+    })
+  await expect
+    .poll(() => reportResult(answerer), { timeout: 15_000 })
+    .toMatchObject({
+      connectionState: 'connected',
+      dataChannelOpen: true,
+      videoReceived: true,
+    })
 
-  await Promise.all([
-    offerer.locator('#manual-reset').click(),
-    answerer.locator('#manual-reset').click(),
-  ])
+  await Promise.all([offerer.locator('#manual-reset').click(), answerer.locator('#manual-reset').click()])
   await expect.poll(() => allPeerConnectionsAreClosed(offerer)).toBe(true)
   await expect.poll(() => allPeerConnectionsAreClosed(answerer)).toBe(true)
   await Promise.all([offererContext.close(), answererContext.close()])

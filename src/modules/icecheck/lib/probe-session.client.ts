@@ -46,16 +46,17 @@ export function createProbeSession(options: CreateProbeSessionOptions): ProbeSes
         clearInterval(probe.synthetic.timer)
         for (const track of probe.synthetic.stream.getTracks()) track.stop()
       }
-      try { probe.channel?.close() } catch {}
-      try { pc.close() } catch {}
+      try {
+        probe.channel?.close()
+      } catch {}
+      try {
+        pc.close()
+      } catch {}
       options.video.srcObject = null
     },
     async waitForGathering(timeoutMs) {
       if (pc.iceGatheringState === 'complete') return true
-      const complete = await Promise.race([
-        probe.gatheringPromise,
-        options.delay(timeoutMs).then(() => false),
-      ])
+      const complete = await Promise.race([probe.gatheringPromise, options.delay(timeoutMs).then(() => false)])
       if (!complete && !destroyed) probe.errors.push(`ICE gathering did not finish within ${timeoutMs / 1000} seconds.`)
       return complete
     },
@@ -67,8 +68,7 @@ export function createProbeSession(options: CreateProbeSessionOptions): ProbeSes
       countCandidate(probe.localCandidates, candidate)
       const url = 'url' in candidate && typeof candidate.url === 'string' ? candidate.url : ''
       if (candidate.type === 'srflx' && url && !probe.stunUrls.includes(url)) probe.stunUrls.push(url)
-    }
-    else probe.gatheringResolve(true)
+    } else probe.gatheringResolve(true)
     options.onUpdate(probe)
   }
   pc.onicecandidateerror = ({ errorCode, errorText, url }) => {
@@ -94,13 +94,16 @@ export function createProbeSession(options: CreateProbeSessionOptions): ProbeSes
       options.onUpdate(probe)
     }
     options.video.srcObject = streams[0] || new MediaStream([track])
-    options.video.play().then(() => {
-      options.video.requestVideoFrameCallback?.(() => {
-        if (destroyed) return
-        probe.videoReceived = true
-        options.onUpdate(probe)
+    options.video
+      .play()
+      .then(() => {
+        options.video.requestVideoFrameCallback?.(() => {
+          if (destroyed) return
+          probe.videoReceived = true
+          options.onUpdate(probe)
+        })
       })
-    }).catch(() => {})
+      .catch(() => {})
   }
 
   if (options.initiator) {
@@ -135,7 +138,11 @@ export function createProbeSession(options: CreateProbeSessionOptions): ProbeSes
     channel.onmessage = ({ data }) => {
       if (destroyed) return
       let message: unknown
-      try { message = JSON.parse(String(data)) } catch { return }
+      try {
+        message = JSON.parse(String(data))
+      } catch {
+        return
+      }
       if (!isProbePing(message)) return
       if (message.kind === 'ping' && !probe.initiator) {
         channel.send(JSON.stringify({ kind: 'pong', sequence: message.sequence, sentAt: message.sentAt }))
@@ -193,14 +200,18 @@ function recordProbeState(probe: Probe) {
 
 function deferred<Value>() {
   let resolve!: (value: Value) => void
-  const promise = new Promise<Value>((nextResolve) => { resolve = nextResolve })
+  const promise = new Promise<Value>((nextResolve) => {
+    resolve = nextResolve
+  })
   return { promise, resolve }
 }
 
 function isProbePing(value: unknown): value is { kind: 'ping' | 'pong'; sequence: number; sentAt: number } {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const candidate = value as { kind?: unknown; sequence?: unknown; sentAt?: unknown }
-  return (candidate.kind === 'ping' || candidate.kind === 'pong')
-    && typeof candidate.sequence === 'number'
-    && typeof candidate.sentAt === 'number'
+  return (
+    (candidate.kind === 'ping' || candidate.kind === 'pong') &&
+    typeof candidate.sequence === 'number' &&
+    typeof candidate.sentAt === 'number'
+  )
 }

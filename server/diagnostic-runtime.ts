@@ -30,14 +30,18 @@ export function createDiagnosticRuntime(environment: RuntimeEnvironment = proces
 }
 
 export function buildIceConfiguration(environment: RuntimeEnvironment = process.env) {
-  const stunUrls = splitList(environment.STUN_URLS || 'stun:main.lohr.dev:3478,stun:stun.l.google.com:19302')
-    .filter((url) => /^stuns?:/i.test(url))
+  const stunUrls = splitList(environment.STUN_URLS || 'stun:main.lohr.dev:3478,stun:stun.l.google.com:19302').filter((url) =>
+    /^stuns?:/i.test(url),
+  )
   const stunServers = stunUrls.length ? [{ urls: stunUrls }] : []
   return { stunServers }
 }
 
 function splitList(value: string): string[] {
-  return value.split(',').map((item) => item.trim()).filter(Boolean)
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
 }
 
 function sendJson(response: ServerResponse, value: unknown) {

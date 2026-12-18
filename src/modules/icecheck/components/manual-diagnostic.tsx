@@ -15,18 +15,44 @@ export function ManualDiagnostic() {
           <div className="hero-copy">
             <span className="eyebrow">Native WebRTC diagnostics</span>
             <h1>Find where a peer connection fails</h1>
-            <p>Connect two browsers, compare direct ICE paths with and without STUN, and inspect the selected candidate pair, state transitions, data-channel RTT, and synthetic-video stats.</p>
+            <p>
+              Connect two browsers, compare direct ICE paths with and without STUN, and inspect the selected candidate pair, state
+              transitions, data-channel RTT, and synthetic-video stats.
+            </p>
           </div>
           <ol className="quick-guide" aria-label="How the diagnostic works">
-            <li><span>01</span><div><strong>Open twice</strong><small>Load this page in both browsers.</small></div></li>
-            <li><span>02</span><div><strong>Exchange payloads</strong><small>Send the offer over, then the answer back.</small></div></li>
-            <li><span>03</span><div><strong>Read the path</strong><small>Compare live results on both sides.</small></div></li>
+            <li>
+              <span>01</span>
+              <div>
+                <strong>Open twice</strong>
+                <small>Load this page in both browsers.</small>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <strong>Exchange payloads</strong>
+                <small>Send the offer over, then the answer back.</small>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <strong>Read the path</strong>
+                <small>Compare live results on both sides.</small>
+              </div>
+            </li>
           </ol>
         </section>
 
         <aside className="privacy-banner">
-          <span className="privacy-icon" aria-hidden="true">⌁</span>
-          <p><strong>Your connection data stays with you.</strong> Payloads travel only through your clipboard and the private channel you choose.</p>
+          <span className="privacy-icon" aria-hidden="true">
+            ⌁
+          </span>
+          <p>
+            <strong>Your connection data stays with you.</strong> Payloads travel only through your clipboard and the private channel you
+            choose.
+          </p>
           <span>Base64url ≠ encryption</span>
         </aside>
 
@@ -44,10 +70,16 @@ export function ManualDiagnostic() {
             <label htmlFor="manual-strategy">Connection strategy</label>
             <select id="manual-strategy" defaultValue="stun">
               <option value="lan">LAN only — no STUN</option>
-              <option id="manual-stun-option" value="stun">STUN-assisted — direct candidates</option>
+              <option id="manual-stun-option" value="stun">
+                STUN-assisted — direct candidates
+              </option>
             </select>
-            <button id="manual-create-offer" className="button primary" type="button" disabled>Create an offer <span aria-hidden="true">→</span></button>
-            <button id="manual-reset" className="button quiet" type="button">Start over</button>
+            <button id="manual-create-offer" className="button primary" type="button" disabled>
+              Create an offer <span aria-hidden="true">→</span>
+            </button>
+            <button id="manual-reset" className="button quiet" type="button">
+              Start over
+            </button>
           </div>
 
           <div className="workflow-guidance" role="status" aria-live="polite" aria-atomic="true">
@@ -64,39 +96,66 @@ export function ManualDiagnostic() {
           </div>
 
           <div className="exchange-heading">
-              <p><strong>Clipboard handoff.</strong> Send the outbound payload privately, then paste the response you receive.</p>
+            <p>
+              <strong>Clipboard handoff.</strong> Send the outbound payload privately, then paste the response you receive.
+            </p>
           </div>
 
           <div className="manual-exchange">
             <section className="payload-panel outbound">
               <div className="payload-title">
-                <span className="payload-direction"><i /> From this browser</span>
+                <span className="payload-direction">
+                  <i /> From this browser
+                </span>
                 <strong>Send</strong>
               </div>
               <div className="field-heading">
                 <label htmlFor="manual-local-payload">Offer or answer to send</label>
                 <span id="manual-local-meta">Nothing generated yet</span>
               </div>
-              <textarea id="manual-local-payload" aria-describedby="manual-local-meta" readOnly spellCheck={false} placeholder="Your generated payload will appear here." />
+              <textarea
+                id="manual-local-payload"
+                aria-describedby="manual-local-meta"
+                readOnly
+                spellCheck={false}
+                placeholder="Your generated payload will appear here."
+              />
               <div className="payload-actions">
-                <button id="manual-copy-payload" className="button payload-action" type="button" disabled>Copy outbound payload</button>
-                <button id="manual-share-payload" className="button quiet payload-action" type="button" disabled hidden>Share payload</button>
+                <button id="manual-copy-payload" className="button payload-action" type="button" disabled>
+                  Copy outbound payload
+                </button>
+                <button id="manual-share-payload" className="button quiet payload-action" type="button" disabled hidden>
+                  Share payload
+                </button>
               </div>
             </section>
 
-            <div className="exchange-divider" aria-hidden="true"><span>⇄</span></div>
+            <div className="exchange-divider" aria-hidden="true">
+              <span>⇄</span>
+            </div>
 
             <section className="payload-panel inbound">
               <div className="payload-title">
-                <span className="payload-direction"><i /> From the other browser</span>
+                <span className="payload-direction">
+                  <i /> From the other browser
+                </span>
                 <strong>Receive</strong>
               </div>
               <div className="field-heading">
                 <label htmlFor="manual-remote-payload">Offer or answer to apply</label>
                 <span id="manual-remote-help">Paste below</span>
               </div>
-              <textarea id="manual-remote-payload" aria-describedby="manual-remote-help" spellCheck={false} autoCapitalize="none" autoCorrect="off" placeholder="Paste the other browser's payload here." />
-              <button id="manual-process-payload" className="button primary payload-action" type="button" disabled>Apply inbound payload</button>
+              <textarea
+                id="manual-remote-payload"
+                aria-describedby="manual-remote-help"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                placeholder="Paste the other browser's payload here."
+              />
+              <button id="manual-process-payload" className="button primary payload-action" type="button" disabled>
+                Apply inbound payload
+              </button>
             </section>
           </div>
         </section>
@@ -121,19 +180,64 @@ export function ManualDiagnostic() {
           </div>
 
           <dl className="manual-status">
-            <div><dt>Role</dt><dd id="manual-role">idle</dd></div>
-            <div><dt>ICE path</dt><dd id="manual-strategy-status">none</dd></div>
-            <div><dt>Peer connection</dt><dd id="manual-connection">new</dd></div>
-            <div><dt>ICE connection</dt><dd id="manual-ice">new</dd></div>
-            <div><dt>ICE gathering</dt><dd id="manual-gathering">new</dd></div>
-            <div><dt>STUN discovery</dt><dd id="manual-stun-result" className="stun-value">not started</dd></div>
-            <div><dt>STUN server</dt><dd id="manual-stun-server" className="stun-value">none</dd></div>
-            <div><dt>Selected path</dt><dd id="manual-stun-path" className="stun-value">waiting</dd></div>
-            <div><dt>Data channel</dt><dd id="manual-data">closed</dd></div>
-            <div><dt>Video track</dt><dd id="manual-video">not negotiated</dd></div>
-            <div><dt>Local candidates</dt><dd id="manual-local-candidates">none</dd></div>
-            <div><dt>Remote candidates</dt><dd id="manual-remote-candidates">none</dd></div>
-            <div className="selected-pair"><dt>Selected candidate pair</dt><dd id="manual-selected-pair">none</dd></div>
+            <div>
+              <dt>Role</dt>
+              <dd id="manual-role">idle</dd>
+            </div>
+            <div>
+              <dt>ICE path</dt>
+              <dd id="manual-strategy-status">none</dd>
+            </div>
+            <div>
+              <dt>Peer connection</dt>
+              <dd id="manual-connection">new</dd>
+            </div>
+            <div>
+              <dt>ICE connection</dt>
+              <dd id="manual-ice">new</dd>
+            </div>
+            <div>
+              <dt>ICE gathering</dt>
+              <dd id="manual-gathering">new</dd>
+            </div>
+            <div>
+              <dt>STUN discovery</dt>
+              <dd id="manual-stun-result" className="stun-value">
+                not started
+              </dd>
+            </div>
+            <div>
+              <dt>STUN server</dt>
+              <dd id="manual-stun-server" className="stun-value">
+                none
+              </dd>
+            </div>
+            <div>
+              <dt>Selected path</dt>
+              <dd id="manual-stun-path" className="stun-value">
+                waiting
+              </dd>
+            </div>
+            <div>
+              <dt>Data channel</dt>
+              <dd id="manual-data">closed</dd>
+            </div>
+            <div>
+              <dt>Video track</dt>
+              <dd id="manual-video">not negotiated</dd>
+            </div>
+            <div>
+              <dt>Local candidates</dt>
+              <dd id="manual-local-candidates">none</dd>
+            </div>
+            <div>
+              <dt>Remote candidates</dt>
+              <dd id="manual-remote-candidates">none</dd>
+            </div>
+            <div className="selected-pair">
+              <dt>Selected candidate pair</dt>
+              <dd id="manual-selected-pair">none</dd>
+            </div>
           </dl>
 
           <div className="report-row">
@@ -141,7 +245,9 @@ export function ManualDiagnostic() {
               <summary>View raw diagnostic JSON</summary>
               <pre id="manual-report">No manual connection is active.</pre>
             </details>
-            <button id="manual-copy-report" className="button quiet" type="button">Copy report</button>
+            <button id="manual-copy-report" className="button quiet" type="button">
+              Copy report
+            </button>
           </div>
         </section>
 

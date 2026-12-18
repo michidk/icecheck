@@ -15,12 +15,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
   },
-  webServer: externalBaseUrl ? undefined : {
-    command: 'npm run dev',
-    url: 'http://127.0.0.1:4173/health',
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: externalBaseUrl
+    ? undefined
+    : {
+        command: 'npm run dev',
+        url: 'http://127.0.0.1:4173/health',
+        reuseExistingServer: true,
+        timeout: 30_000,
+      },
   outputDir: '.playwright/test-results',
   reporter: [['line']],
 })

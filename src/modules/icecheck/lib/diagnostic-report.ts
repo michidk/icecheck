@@ -4,15 +4,10 @@ export function emptyCandidateCounts(): CandidateCounts {
   return { host: 0, srflx: 0, prflx: 0, relay: 0, unknown: 0 }
 }
 
-export function countCandidate(
-  counts: CandidateCounts,
-  candidate: RTCIceCandidate | RTCIceCandidateInit,
-) {
-  const type = (
-    ('type' in candidate && candidate.type)
-    || candidate.candidate?.match(/\btyp\s+(host|srflx|prflx|relay)\b/u)?.[1]
-    || 'unknown'
-  ) as CandidateKind
+export function countCandidate(counts: CandidateCounts, candidate: RTCIceCandidate | RTCIceCandidateInit) {
+  const type = (('type' in candidate && candidate.type) ||
+    candidate.candidate?.match(/\btyp\s+(host|srflx|prflx|relay)\b/u)?.[1] ||
+    'unknown') as CandidateKind
   counts[type] = (counts[type] || 0) + 1
 }
 
